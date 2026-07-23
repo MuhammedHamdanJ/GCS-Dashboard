@@ -1,0 +1,164 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+  background-color: #0b0e14;
+  color: #e1e6ed;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header Bar */
+.top-bar {
+  background-color: #151b26;
+  border-bottom: 1px solid #2d3748;
+  padding: 10px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.top-bar h1 {
+  font-size: 1.2rem;
+  letter-spacing: 1px;
+  display: inline;
+}
+
+.badge {
+  background: #2b6cb0;
+  font-size: 0.75rem;
+  padding: 3px 8px;
+  border-radius: 4px;
+  margin-left: 10px;
+}
+
+.control-buttons {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+/* General Buttons */
+button {
+  background-color: #2d3748;
+  color: #fff;
+  border: 1px solid #4a5568;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+button:hover {
+  background-color: #4a5568;
+}
+
+button.warning {
+  background-color: #9b2c2c;
+  border-color: #c53030;
+}
+
+button.warning:hover {
+  background-color: #c53030;
+}
+
+/* Grid Layout */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: auto auto 1fr;
+  gap: 12px;
+  padding: 12px;
+  flex-grow: 1;
+  overflow-y: auto;
+}
+
+/* Panel Containers */
+.panel {
+  background-color: #151b26;
+  border: 1px solid #2d3748;
+  border-radius: 6px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel h2 {
+  font-size: 0.95rem;
+  color: #a0aec0;
+  border-bottom: 1px solid #2d3748;
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+/* Telemetry Section */
+.telemetry-subgrid {
+  display: flex;
+  justify-content: space-between;
+}
+
+.telem-group p {
+  font-family: monospace;
+  font-size: 0.9rem;
+  margin: 4px 0;
+}
+
+/* Error Digits Box */
+.error-digits {
+  display: flex;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.digit-box {
+  flex: 1;
+  background-color: #1a202c;
+  border: 1px solid #2d3748;
+  text-align: center;
+  padding: 8px;
+  border-radius: 4px;
+}
+
+.digit-box .digit {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #48bb78; /* Green for 0 */
+}
+
+.digit-box.fault .digit {
+  color: #f56565; /* Red for 1 */
+}
+
+.digit-box .label {
+  font-size: 0.7rem;
+  color: #a0aec0;
+}
+
+/* Canvas & Map Elements */
+#map, #3d-container {
+  height: 200px;
+  background-color: #1a202c;
+  border-radius: 4px;
+}
+
+video {
+  width: 100%;
+  height: 180px;
+  background-color: #000;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.rpy-readouts {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 8px;
+  font-family: monospace;
+}

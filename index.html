@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CanSat Ground Control Software</title>
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Leaflet CSS for Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+
+  <!-- Top Control Bar -->
+  <header class="top-bar">
+    <div class="brand">
+      <h1>CANSAT GCS</h1>
+      <span id="mission-status" class="badge">STATUS: IDLE</span>
+    </div>
+    <div class="control-buttons">
+      <button id="btn-start">Start Stream</button>
+      <button id="btn-stop">Stop Stream</button>
+      <button id="btn-sync-time">Sync Time</button>
+      <button id="btn-reset">Reset Packets</button>
+      <button id="btn-export-csv">Export CSV</button>
+      <span id="clock-display">00:00:00 UTC</span>
+    </div>
+  </header>
+
+  <!-- Main Grid Dashboard Layout -->
+  <main class="dashboard-grid">
+
+    <!-- Mission Control Panel -->
+    <section class="panel mission-controls">
+      <h2>Mission Controls</h2>
+      <div class="button-group">
+        <button id="btn-separate" class="cmd-btn">Manual Separation</button>
+        <button id="btn-parachute" class="cmd-btn warning">Emergency Parachute</button>
+        <button id="btn-redundant" class="cmd-btn">Redundant Activation</button>
+      </div>
+      <div class="cmd-status">
+        <p>Command Log: <span id="cmd-log">Awaiting command...</span></p>
+      </div>
+    </section>
+
+    <!-- Telemetry Display Panel -->
+    <section class="panel telemetry-panel">
+      <h2>Telemetry Data</h2>
+      <div class="telemetry-subgrid">
+        <div class="telem-group">
+          <h3>Container</h3>
+          <p>Packet Count: <span id="val-packet">0</span></p>
+          <p>Altitude: <span id="val-alt">0.0</span> m</p>
+          <p>Pressure: <span id="val-press">0.0</span> hPa</p>
+          <p>Battery: <span id="val-batt">0.0</span> V</p>
+        </div>
+        <div class="telem-group">
+          <h3>Payload</h3>
+          <p>Temperature: <span id="val-temp">0.0</span> °C</p>
+          <p>Descent Rate: <span id="val-descent">0.0</span> m/s</p>
+          <p>GPS Lat: <span id="val-lat">0.0000</span></p>
+          <p>GPS Lng: <span id="val-lng">0.0000</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Error Code System Panel -->
+    <section class="panel fault-system">
+      <h2>System Status (4-Digit Fault System)</h2>
+      <div class="error-digits">
+        <div class="digit-box" id="digit-1">
+          <span class="digit">0</span>
+          <span class="label">Descent</span>
+        </div>
+        <div class="digit-box" id="digit-2">
+          <span class="digit">0</span>
+          <span class="label">GPS</span>
+        </div>
+        <div class="digit-box" id="digit-3">
+          <span class="digit">0</span>
+          <span class="label">Separation</span>
+        </div>
+        <div class="digit-box" id="digit-4">
+          <span class="digit">0</span>
+          <span class="label">Parachute</span>
+        </div>
+      </div>
+      <p class="status-text">System Code: <strong id="full-error-code">0000 (NORMAL)</strong></p>
+    </section>
+
+    <!-- Telemetry Chart Panel -->
+    <section class="panel graph-panel">
+      <h2>Telemetry Charts</h2>
+      <div class="chart-container">
+        <canvas id="telemetryChart"></canvas>
+      </div>
+    </section>
+
+    <!-- Tracking Map Panel -->
+    <section class="panel map-panel">
+      <h2>GPS Tracking Map</h2>
+      <div id="map"></div>
+    </section>
+
+    <!-- Orientation Visualization Panel -->
+    <section class="panel orientation-panel">
+      <h2>3D Orientation</h2>
+      <div id="3d-container"></div>
+      <div class="rpy-readouts">
+        <span>Roll: <b id="val-roll">0°</b></span>
+        <span>Pitch: <b id="val-pitch">0°</b></span>
+        <span>Yaw: <b id="val-yaw">0°</b></span>
+      </div>
+    </section>
+
+    <!-- Live Video Stream Panel -->
+    <section class="panel video-panel">
+      <h2>Payload Camera Stream</h2>
+      <video id="webcam-feed" autoplay playsinline muted></video>
+      <div class="video-controls">
+        <button id="btn-cam-start">Start Camera</button>
+        <button id="btn-cam-stop">Stop Camera</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- External Libraries CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  
+  <script src="app.js"></script>
+</body>
+</html>
