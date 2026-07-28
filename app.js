@@ -66,6 +66,7 @@ function initChart() {
 }
 
 // --- 2B. Leaflet Map Setup ---
+// --- 2B. Leaflet Map Setup (Resize Observer Fixed) ---
 function initMap() {
   const mapElement = document.getElementById('map');
   if (!mapElement || typeof L === 'undefined') {
@@ -73,18 +74,22 @@ function initMap() {
     return;
   }
 
+  // Clear existing instance if re-initializing
   if (map !== null) {
     map.remove();
   }
 
+  // Initialize Leaflet Map
   map = L.map('map').setView([lat, lng], 15);
 
+  // CARTO Dark Matter Tiles
   L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
     maxZoom: 19,
     subdomains: 'abcd',
     attribution: '© OpenStreetMap © CARTO'
   }).addTo(map);
 
+  // Red circle marker for payload position
   mapMarker = L.circleMarker([lat, lng], {
     color: '#e53e3e',
     fillColor: '#fc8181',
@@ -92,22 +97,19 @@ function initMap() {
     radius: 8
   }).addTo(map).bindPopup("CanSat Payload");
 
+  // Flight path line
   flightPath = L.polyline([], { color: '#3182ce', weight: 3 }).addTo(map);
 
-  // Force Leaflet to recalculate size after CSS layout/grid paint completes
-  setTimeout(() => {
+  // AUTOMATIC FIX: ResizeObserver continuously syncs Leaflet with CSS layout changes
+  const resizeObserver = new ResizeObserver(() => {
     if (map) {
       map.invalidateSize();
     }
-  }, 300);
-}
+  });
 
-// Ensure map updates whenever the window resizes
-window.addEventListener('resize', () => {
-  if (map) {
-    map.invalidateSize();
-  }
-});
+  // Watch the #map div for ANY height/width change caused by CSS
+  resizeObserver.observe(mapElement);
+}
 // --- 2C. Three.js 3D Orientation Model Setup ---
 function init3D() {
   const container = document.getElementById('3d-container');
