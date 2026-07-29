@@ -65,7 +65,6 @@ function initChart() {
   });
 }
 
-// --- 2B. Leaflet Map Setup ---
 // --- 2B. Leaflet Map Setup (Resize Observer Fixed) ---
 function initMap() {
   const mapElement = document.getElementById('map');
@@ -131,44 +130,50 @@ function init3D() {
   container.innerHTML = '';
   container.appendChild(renderer.domElement);
 
-  const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+  // Bright lighting so the drone textures show up clearly
+  const ambientLight = new THREE.AmbientLight(0xffffff, 1.8);
   scene.add(ambientLight);
 
-  const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
+  const dirLight = new THREE.DirectionalLight(0xffffff, 1.5);
   dirLight.position.set(5, 10, 7);
   scene.add(dirLight);
 
-  // Build CanSat / CubeSat Satellite Group
-  const canSatGroup = new THREE.Group();
+  // --- LOAD YOUR EXTERNAL 3D DRONE MODEL FILE HERE ---
+  const LoaderClass = window.GLTFLoader || THREE.GLTFLoader;
+  const loader = new LoaderClass();
+  
+  // Replace 'models/drone.glb' with your actual file path
+  loader.load('models/3d-drone.glb', (gltf) => {
+    canSatModel = gltf.scene;
 
-  // Cylinder Body
-  const bodyGeo = new THREE.CylinderGeometry(0.5, 0.5, 1.4, 32);
-  const bodyMat = new THREE.MeshStandardMaterial({ 
-    color: 0x2b6cb0, 
-    metalness: 0.8, 
-    roughness: 0.2 
+    // Recenter the model geometry
+    const box = new THREE.Box3().setFromObject(canSatModel);
+    const center = box.getCenter(new THREE.Vector3());
+    canSatModel.position.sub(center);
+
+    // Auto-adjust camera distance based on drone dimensions
+    const size = box.getSize(new THREE.Vector3());
+    const maxDim = Math.max(size.x, size.y, size.z);
+    if (maxDim > 0) {
+      camera.position.z = maxDim * 2.0;
+    }
+
+    scene.add(canSatModel);
+    console.log("3D Drone model loaded!");
+  }, 
+  undefined, 
+  (error) => {
+    console.error('Error loading 3D drone model:', error);
   });
-  const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
-  canSatGroup.add(bodyMesh);
-
-  // Solar Band
-  const stripeGeo = new THREE.CylinderGeometry(0.51, 0.51, 0.4, 32);
-  const stripeMat = new THREE.MeshStandardMaterial({ color: 0x1a202c, roughness: 0.8 });
-  const stripeMesh = new THREE.Mesh(stripeGeo, stripeMat);
-  canSatGroup.add(stripeMesh);
-
-  // Probe Antenna
-  const antGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.6, 16);
-  const antMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9 });
-  const antMesh = new THREE.Mesh(antGeo, antMat);
-  antMesh.position.y = 1.0;
-  canSatGroup.add(antMesh);
-
-  canSatModel = canSatGroup;
-  scene.add(canSatModel);
 
   function animate() {
     requestAnimationFrame(animate);
+
+    // Gentle rotation so you can see the 3D depth
+    if (canSatModel) {
+      canSatModel.rotation.y += 0.005;
+    }
+
     renderer.render(scene, camera);
   }
   animate();
