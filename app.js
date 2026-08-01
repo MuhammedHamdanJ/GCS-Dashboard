@@ -149,6 +149,7 @@ function init3D() {
   // Replace 'models/drone.glb' with your actual file path
   loader.load('models/3d-drone.glb', (gltf) => {
     canSatModel = gltf.scene;
+    console.log("3D Drone model loaded successfully:", canSatModel);
 
     // Recenter the model geometry
     const box = new THREE.Box3().setFromObject(canSatModel);
@@ -158,16 +159,19 @@ function init3D() {
     // Auto-adjust camera distance based on drone dimensions
     const size = box.getSize(new THREE.Vector3());
     const maxDim = Math.max(size.x, size.y, size.z);
+    console.log("Model dimensions:", size);
     if (maxDim > 0) {
       camera.position.z = maxDim * 2.0;
     }
 
     scene.add(canSatModel);
-    console.log("3D Drone model loaded!");
   }, 
-  undefined, 
+  (xhr) => {
+    console.log(`Loading model: ${(xhr.loaded / xhr.total * 100).toFixed(2)}% loaded`);
+  }, 
   (error) => {
-    console.error('Error loading 3D drone model:', error);
+    console.error('CRITICAL: Error loading 3D drone model!', error);
+    console.error('Check if the file exists at models/3d-drone.glb and if the server supports .glb mime types.');
   });
 
   function animate() {

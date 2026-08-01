@@ -79,14 +79,14 @@ button.warning:hover {
 }
 
 /* Panel Containers */
-/*.panel {
+.panel {
   background-color: #151b26;
   border: 1px solid #2d3748;
   border-radius: 6px;
   padding: 12px;
   display: flex;
   flex-direction: column;
-}*/
+}
 
 .panel h2 {
   font-size: 0.95rem;
@@ -142,14 +142,14 @@ button.warning:hover {
 }
 
 /* Canvas & Map Elements */
-/*#map, #3d-container {
+#map, #3d-container {
   width: 100%;
   height: 200px;
   min-height: 200px;
   background-color: #1a202c;
   border-radius: 4px;
   overflow: hidden;
-}*/
+}
 /* Update panel height behavior */
 .panel.map-panel {
   display: flex;
