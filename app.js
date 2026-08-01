@@ -5,6 +5,11 @@ let isStreaming = false;
 let streamInterval = null;
 let packetCount = 0;
 
+// Simulation states
+let isSeparated = false;
+let isParachuteDeployed = false;
+let gpsAvailable = true;
+
 // Telemetry state variables
 let altitude = 1000.0;
 let pressure = 1013.25;
@@ -99,7 +104,6 @@ function initMap() {
   // Flight path line
   flightPath = L.polyline([], { color: '#3182ce', weight: 3 }).addTo(map);
 
-  // AUTOMATIC FIX: ResizeObserver continuously syncs Leaflet with CSS layout changes
   const resizeObserver = new ResizeObserver(() => {
     if (map) {
       map.invalidateSize();
@@ -245,10 +249,10 @@ function generateMockTelemetry() {
     roll,
     pitch,
     yaw,
-    faultDescent: descentRate > 9.5 ? 1 : 0,
-    faultGps: 0,
-    faultSeparation: 0,
-    faultParachute: 0
+    faultDescent: (descentRate < 8.0 || descentRate > 10.0) ? 1 : 0,
+    faultGps: gpsAvailable ? 0 : 1,
+    faultSeparation: isSeparated ? 0 : 1,
+    faultParachute: isParachuteDeployed ? 1 : 0
   };
 
   telemetryLog.push(packet);
@@ -351,6 +355,9 @@ document.getElementById('btn-stop').addEventListener('click', stopTelemetryStrea
 document.getElementById('btn-reset').addEventListener('click', () => {
   packetCount = 0;
   altitude = 1000.0;
+  isSeparated = false;
+  isParachuteDeployed = false;
+  gpsAvailable = true;
   flightCoordinates = [];
   telemetryLog = [];
   if (flightPath) flightPath.setLatLngs([]);
@@ -361,6 +368,7 @@ document.getElementById('btn-reset').addEventListener('click', () => {
   }
   document.getElementById('val-packet').innerText = 0;
   document.getElementById('val-alt').innerText = "1000.0";
+  document.getElementById('cmd-log').innerText = "Awaiting command...";
 });
 
 document.getElementById('btn-sync-time').addEventListener('click', () => {
@@ -391,9 +399,11 @@ document.getElementById('btn-export-csv').addEventListener('click', () => {
 
 // Mission Commands
 document.getElementById('btn-separate').addEventListener('click', () => {
+  isSeparated = true;
   document.getElementById('cmd-log').innerText = "COMMAND SENT: Manual Separation";
 });
 document.getElementById('btn-parachute').addEventListener('click', () => {
+  isParachuteDeployed = true;
   document.getElementById('cmd-log').innerText = "COMMAND SENT: Emergency Parachute Deployed!";
 });
 document.getElementById('btn-redundant').addEventListener('click', () => {
