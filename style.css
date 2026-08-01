@@ -141,6 +141,21 @@ button.warning:hover {
   color: #a0aec0;
 }
 
+/* Graph Section Container */
+.charts-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex-grow: 1;
+}
+
+.chart-container {
+  position: relative;
+  width: 100%;
+  height: 160px;
+  min-height: 140px;
+}
+
 /* Canvas & Map Elements */
 #map, #3d-container {
   width: 100%;
@@ -150,22 +165,22 @@ button.warning:hover {
   border-radius: 4px;
   overflow: hidden;
 }
-/* Update panel height behavior */
+
 .panel.map-panel {
   display: flex;
   flex-direction: column;
-  min-height: 250px; /* Gives the grid panel a solid minimum base */
+  min-height: 250px;
 }
 
-/* Make map container fill the available panel space */
 #map {
   width: 100%;
-  height: 100%;       /* Fill the parent panel */
-  min-height: 220px;  /* Prevent zero-height collapse */
+  height: 100%;
+  min-height: 220px;
   flex-grow: 1;
   background-color: #1a202c;
   border-radius: 4px;
 }
+
 video {
   width: 100%;
   height: 180px;

@@ -23,6 +23,7 @@
       <button id="btn-sync-time">Sync Time</button>
       <button id="btn-reset">Reset Packets</button>
       <button id="btn-export-csv">Export CSV</button>
+      <button id="btn-export-charts">Export Graphs</button>
       <span id="clock-display">00:00:00 UTC</span>
     </div>
   </header>
@@ -88,11 +89,16 @@
       <p class="status-text">System Code: <strong id="full-error-code">0000 (NORMAL)</strong></p>
     </section>
 
-    <!-- Telemetry Chart Panel -->
+    <!-- Telemetry Chart Panel (Altitude & Pressure) -->
     <section class="panel graph-panel">
       <h2>Telemetry Charts</h2>
-      <div class="chart-container">
-        <canvas id="telemetryChart"></canvas>
+      <div class="charts-wrapper">
+        <div class="chart-container">
+          <canvas id="telemetryChart"></canvas>
+        </div>
+        <div class="chart-container">
+          <canvas id="pressureChart"></canvas>
+        </div>
       </div>
     </section>
 
@@ -129,9 +135,6 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <!-- Core Three.js -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-
   <!-- GLTFLoader (r128 match) -->
   <script src="https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/js/loaders/GLTFLoader.js"></script>
   <script src="app.js"></script>

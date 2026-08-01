@@ -23,6 +23,7 @@ let telemetryLog = [];
 
 // Global visual references
 let telemetryChart = null;
+let pressureChart = null;
 let map = null;
 let mapMarker = null;
 let flightPath = null;
@@ -34,12 +35,13 @@ let scene = null, camera = null, renderer = null, canSatModel = null;
 // ==========================================
 window.addEventListener('DOMContentLoaded', () => {
   initChart();
+  initPressureChart();
   initMap();
   init3D();
   initCamera();
 });
 
-// --- 2A. Chart.js Setup ---
+// --- 2A. Chart.js Setup (Altitude) ---
 function initChart() {
   const ctx = document.getElementById('telemetryChart').getContext('2d');
   telemetryChart = new Chart(ctx, {
@@ -51,6 +53,37 @@ function initChart() {
         data: [],
         borderColor: '#3182ce',
         backgroundColor: 'rgba(49, 130, 206, 0.2)',
+        borderWidth: 2,
+        tension: 0.3,
+        fill: true
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { ticks: { color: '#a0aec0' }, grid: { color: '#2d3748' } },
+        y: { ticks: { color: '#a0aec0' }, grid: { color: '#2d3748' } }
+      },
+      plugins: {
+        legend: { labels: { color: '#e1e6ed' } }
+      }
+    }
+  });
+}
+
+// --- 2A-2. Chart.js Setup (Pressure) ---
+function initPressureChart() {
+  const ctx = document.getElementById('pressureChart').getContext('2d');
+  pressureChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: [],
+      datasets: [{
+        label: 'Pressure (hPa)',
+        data: [],
+        borderColor: '#dd6b20',
+        backgroundColor: 'rgba(221, 107, 32, 0.2)',
         borderWidth: 2,
         tension: 0.3,
         fill: true
@@ -113,6 +146,7 @@ function initMap() {
   // Watch the #map div for ANY height/width change caused by CSS
   resizeObserver.observe(mapElement);
 }
+
 // --- 2C. Three.js 3D Orientation Model Setup ---
 function init3D() {
   const container = document.getElementById('3d-container');
@@ -142,11 +176,10 @@ function init3D() {
   dirLight.position.set(5, 10, 7);
   scene.add(dirLight);
 
-  // --- LOAD YOUR EXTERNAL 3D DRONE MODEL FILE HERE ---
+  // --- LOAD EXTERNAL 3D DRONE MODEL FILE HERE ---
   const LoaderClass = window.GLTFLoader || THREE.GLTFLoader;
   const loader = new LoaderClass();
   
-  // Replace 'models/drone.glb' with your actual file path
   loader.load('models/3d-drone.glb', (gltf) => {
     canSatModel = gltf.scene;
     console.log("3D Drone model loaded successfully:", canSatModel);
@@ -159,7 +192,6 @@ function init3D() {
     // Auto-adjust camera distance based on drone dimensions
     const size = box.getSize(new THREE.Vector3());
     const maxDim = Math.max(size.x, size.y, size.z);
-    console.log("Model dimensions:", size);
     if (maxDim > 0) {
       camera.position.z = maxDim * 2.0;
     }
@@ -171,13 +203,11 @@ function init3D() {
   }, 
   (error) => {
     console.error('CRITICAL: Error loading 3D drone model!', error);
-    console.error('Check if the file exists at models/3d-drone.glb and if the server supports .glb mime types.');
   });
 
   function animate() {
     requestAnimationFrame(animate);
 
-    // Gentle rotation so you can see the 3D depth
     if (canSatModel) {
       canSatModel.rotation.y += 0.005;
     }
@@ -284,8 +314,10 @@ function updateDashboard(data) {
   // Fault system
   updateErrorCodeSystem(data);
 
-  // Line Chart
+  // Line Charts
   const timeLabel = new Date().toLocaleTimeString();
+  
+  // Altitude Chart Update
   telemetryChart.data.labels.push(timeLabel);
   telemetryChart.data.datasets[0].data.push(data.altitude);
 
@@ -295,6 +327,16 @@ function updateDashboard(data) {
   }
   telemetryChart.update();
 
+  // Pressure Chart Update
+  pressureChart.data.labels.push(timeLabel);
+  pressureChart.data.datasets[0].data.push(data.pressure);
+
+  if (pressureChart.data.labels.length > 20) {
+    pressureChart.data.labels.shift();
+    pressureChart.data.datasets[0].data.shift();
+  }
+  pressureChart.update();
+
   // GPS Map
   const newPos = [data.lat, data.lng];
   mapMarker.setLatLng(newPos);
@@ -302,7 +344,7 @@ function updateDashboard(data) {
   flightPath.setLatLngs(flightCoordinates);
   map.panTo(newPos);
 
-  // 3D Model Rotation (Degrees to Radians)
+  // 3D Model Rotation
   if (canSatModel) {
     canSatModel.rotation.x = data.pitch * (Math.PI / 180);
     canSatModel.rotation.z = data.roll * (Math.PI / 180);
@@ -365,11 +407,19 @@ document.getElementById('btn-reset').addEventListener('click', () => {
   flightCoordinates = [];
   telemetryLog = [];
   if (flightPath) flightPath.setLatLngs([]);
+  
   if (telemetryChart) {
     telemetryChart.data.labels = [];
     telemetryChart.data.datasets[0].data = [];
     telemetryChart.update();
   }
+
+  if (pressureChart) {
+    pressureChart.data.labels = [];
+    pressureChart.data.datasets[0].data = [];
+    pressureChart.update();
+  }
+
   document.getElementById('val-packet').innerText = 0;
   document.getElementById('val-alt').innerText = "1000.0";
   document.getElementById('cmd-log').innerText = "Awaiting command...";
@@ -399,6 +449,23 @@ document.getElementById('btn-export-csv').addEventListener('click', () => {
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+});
+
+// Export Charts as Images (PNG)
+document.getElementById('btn-export-charts').addEventListener('click', () => {
+  const downloadChart = (chartInstance, fileName) => {
+    if (!chartInstance) return;
+    const imageURI = chartInstance.toBase64Image();
+    const link = document.createElement('a');
+    link.href = imageURI;
+    link.download = `${fileName}_${Date.now()}.png`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  downloadChart(telemetryChart, 'altitude_chart');
+  setTimeout(() => downloadChart(pressureChart, 'pressure_chart'), 200);
 });
 
 // Mission Commands
