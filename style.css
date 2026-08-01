@@ -1,40 +1,84 @@
+/* ==========================================
+   GROUND CONTROL STATION - HIGH-POLISH UI
+   ========================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap');
+
+:root {
+  --bg-dark: #07090e;
+  --panel-bg: rgba(18, 24, 38, 0.75);
+  --panel-border: rgba(0, 240, 255, 0.2);
+  --panel-border-glow: rgba(0, 240, 255, 0.4);
+  
+  --text-main: #f0f6fc;
+  --text-muted: #8b949e;
+  
+  --accent-cyan: #00f0ff;
+  --accent-pink: #ff007f;
+  --accent-hover: rgba(0, 240, 255, 0.15);
+  
+  --status-ok: #00ff88;
+  --status-fault: #ff2a6d;
+  --digit-bg: rgba(5, 8, 15, 0.8);
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
 body {
-  background-color: #0b0e14;
-  color: #e1e6ed;
-  height: 100vh;
+  background-color: var(--bg-dark);
+  background-image: 
+    radial-gradient(circle at 50% 0%, rgba(0, 240, 255, 0.05) 0%, transparent 70%),
+    linear-gradient(to bottom, #07090e 0%, #030407 100%);
+  color: var(--text-main);
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
 
-/* Header Bar */
+/* ==========================================
+   TOP CONTROL BAR
+   ========================================== */
+
 .top-bar {
-  background-color: #151b26;
-  border-bottom: 1px solid #2d3748;
-  padding: 10px 20px;
+  background: rgba(12, 17, 29, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--panel-border);
+  padding: 12px 24px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
 }
 
 .top-bar h1 {
-  font-size: 1.2rem;
-  letter-spacing: 1px;
-  display: inline;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--text-main);
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
 }
 
 .badge {
-  background: #2b6cb0;
-  font-size: 0.75rem;
+  background: linear-gradient(135deg, var(--accent-pink), #b30059);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
   padding: 3px 8px;
   border-radius: 4px;
-  margin-left: 10px;
+  margin-left: 12px;
+  letter-spacing: 1px;
+  box-shadow: 0 0 10px rgba(255, 0, 127, 0.4);
 }
 
 .control-buttons {
@@ -43,155 +87,236 @@ body {
   align-items: center;
 }
 
-/* General Buttons */
+/* Custom Styled Buttons */
 button {
-  background-color: #2d3748;
-  color: #fff;
-  border: 1px solid #4a5568;
-  padding: 6px 12px;
-  border-radius: 4px;
+  background: rgba(0, 240, 255, 0.05);
+  color: var(--accent-cyan);
+  border: 1px solid var(--panel-border);
+  padding: 8px 16px;
+  border-radius: 6px;
   cursor: pointer;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 button:hover {
-  background-color: #4a5568;
+  background: var(--accent-hover);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+  transform: translateY(-1px);
 }
 
 button.warning {
-  background-color: #9b2c2c;
-  border-color: #c53030;
+  background: rgba(255, 42, 109, 0.1);
+  border-color: rgba(255, 42, 109, 0.4);
+  color: var(--status-fault);
 }
 
 button.warning:hover {
-  background-color: #c53030;
+  background: rgba(255, 42, 109, 0.25);
+  border-color: var(--status-fault);
+  box-shadow: 0 0 12px rgba(255, 42, 109, 0.3);
 }
 
-/* Grid Layout */
+#clock-display {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  background: var(--digit-bg);
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  margin-left: 8px;
+}
+
+/* ==========================================
+   MAIN DASHBOARD GRID
+   ========================================== */
+
 .dashboard-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: auto auto 1fr;
-  gap: 12px;
-  padding: 12px;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 16px;
+  padding: 20px;
   flex-grow: 1;
-  overflow-y: auto;
 }
 
-/* Panel Containers */
+/* Flexible Panel Card Base */
 .panel {
-  background-color: #151b26;
-  border: 1px solid #2d3748;
-  border-radius: 6px;
-  padding: 12px;
+  background: var(--panel-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+}
+
+.panel:hover {
+  border-color: var(--panel-border-glow);
 }
 
 .panel h2 {
-  font-size: 0.95rem;
-  color: #a0aec0;
-  border-bottom: 1px solid #2d3748;
-  padding-bottom: 6px;
-  margin-bottom: 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--accent-cyan);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 10px;
+  margin-bottom: 14px;
   text-transform: uppercase;
+  letter-spacing: 1.5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
-/* Telemetry Section */
+/* Span Columns for Responsive Layout */
+/* TOP ROW: Telemetry, System Health, Controls (4 cols each = 12 total) */
+.panel:nth-child(1),
+.panel:nth-child(2),
+.panel:nth-child(3) {
+  grid-column: span 4;
+}
+
+.panel:nth-child(4),
+.panel:nth-child(5),
+.panel:nth-child(6),
+.panel:nth-child(7) {
+  grid-column: span 6;
+}
+
+@media (max-width: 1200px) {
+  .panel:nth-child(1),
+  .panel:nth-child(2),
+  .panel:nth-child(3) {
+    grid-column: span 6;
+  }
+}
+
+@media (max-width: 768px) {
+  .panel {
+    grid-column: span 12 !important;
+  }
+}
+
+/* ==========================================
+   TELEMETRY & READOUTS
+   ========================================== */
+
 .telemetry-subgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.telem-group p {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  margin: 6px 0;
+  color: var(--text-main);
   display: flex;
   justify-content: space-between;
 }
 
-.telem-group p {
-  font-family: monospace;
-  font-size: 0.9rem;
-  margin: 4px 0;
-}
-
-/* Error Digits Box */
+/* System Health / Error Digits */
 .error-digits {
   display: flex;
-  gap: 10px;
-  margin: 10px 0;
+  gap: 12px;
+  margin: 12px 0;
 }
 
 .digit-box {
   flex: 1;
-  background-color: #1a202c;
-  border: 1px solid #2d3748;
+  background: var(--digit-bg);
+  border: 1px solid rgba(255, 255, 255, 0.05);
   text-align: center;
-  padding: 8px;
-  border-radius: 4px;
+  padding: 12px 8px;
+  border-radius: 8px;
 }
 
 .digit-box .digit {
   display: block;
-  font-size: 1.5rem;
-  font-weight: bold;
-  color: #48bb78; /* Green for 0 */
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--status-ok);
+  text-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
 }
 
 .digit-box.fault .digit {
-  color: #f56565; /* Red for 1 */
+  color: var(--status-fault);
+  text-shadow: 0 0 10px rgba(255, 42, 109, 0.4);
 }
 
 .digit-box .label {
   font-size: 0.7rem;
-  color: #a0aec0;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 4px;
 }
 
-/* Graph Section Container */
+/* ==========================================
+   CHARTS & CANVASES
+   ========================================== */
+
 .charts-wrapper {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   flex-grow: 1;
 }
 
 .chart-container {
   position: relative;
   width: 100%;
-  height: 160px;
-  min-height: 140px;
+  height: 180px;
+  background: var(--digit-bg);
+  border-radius: 8px;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.03);
 }
 
-/* Canvas & Map Elements */
-#map, #3d-container {
+/* Map & 3D Visualizer Panels */
+ #3d-container {
   width: 100%;
-  height: 200px;
-  min-height: 200px;
-  background-color: #1a202c;
-  border-radius: 4px;
+  height: 220px;
+  background-color: var(--digit-bg);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
   overflow: hidden;
 }
-
-.panel.map-panel {
-  display: flex;
-  flex-direction: column;
-  min-height: 250px;
-}
-
 #map {
   width: 100%;
-  height: 100%;
-  min-height: 220px;
-  flex-grow: 1;
-  background-color: #1a202c;
-  border-radius: 4px;
+  height: 300px;        /* <-- Must be an explicit px value */
+  min-height: 250px;    /* <-- Keeps map from collapsing */
+  position: relative;
+  z-index: 1;           /* <-- Elevates tiles above panel background */
+  border-radius: 8px;
 }
-
 video {
   width: 100%;
-  height: 180px;
+  height: 200px;
   background-color: #000;
-  border-radius: 4px;
+  border-radius: 8px;
   object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .rpy-readouts {
   display: flex;
   justify-content: space-around;
-  margin-top: 8px;
-  font-family: monospace;
+  margin-top: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  background: var(--digit-bg);
+  padding: 8px;
+  border-radius: 6px;
+  color: var(--accent-cyan);
 }
